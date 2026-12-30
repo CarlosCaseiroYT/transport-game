@@ -64,7 +64,7 @@ def generate_c_string(value):
 
 
 def generate_c_file(file):
-    file.write('#include "src/map/map_types.h"\n\n')
+    file.write('#include "map_types.h"\n\n')
 
     file.write("const MapPoint worldPoints[] = {\n")
 

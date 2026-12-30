@@ -1,4 +1,4 @@
-#include "src/map/map_types.h"
+#include "map_types.h"
 
 const MapPoint worldPoints[] = {
     {180.000000f, -16.067133f},
