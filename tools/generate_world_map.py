@@ -2,7 +2,7 @@ import json
 
 # Data from https://github.com/nvkelso/natural-earth-vector
 INPUT_FILE = "assets/maps/source/ne_110m_admin_0_countries.geojson"
-OUTPUT_FILE = "assets/maps/generated/world_map.c"
+OUTPUT_FILE = "assets/maps/generated/world_map.h"
 
 points = []
 polygons = []
