@@ -1,6 +1,8 @@
 #include <SDL3/SDL.h>
 #include <stdbool.h>
 
+#include "renderer.h"
+
 int main(void)
 {
     if (!SDL_Init(SDL_INIT_VIDEO)) {
@@ -9,11 +11,15 @@ int main(void)
     }
 
     SDL_Window *window = SDL_CreateWindow(
-        "Meu Jogo",
-        800,
-        600,
+        "Transport Game",
+        1280,
+        720,
         SDL_WINDOW_RESIZABLE
     );
+
+    Renderer renderer;
+
+    renderer_init(&renderer, window);
 
     if (!window) {
         SDL_Log("Erro ao criar janela: %s", SDL_GetError());
@@ -31,8 +37,10 @@ int main(void)
             }
         }
 
-        // Aqui será atualizado e desenhado o jogo.
+        renderer_draw(&renderer);
     }
+
+    renderer_destroy(&renderer);
 
     SDL_DestroyWindow(window);
     SDL_Quit();
