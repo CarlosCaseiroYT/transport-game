@@ -12,6 +12,7 @@ find_package(SDL3 REQUIRED)
 # Source files
 file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS
     "src/*.c",
+    "src/graphics/*.c",
     "assets/maps/generated/*.c"
 )
 
@@ -21,6 +22,7 @@ add_executable(TransportGame ${SOURCES})
 target_include_directories(TransportGame PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/src"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/map"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/graphics"
     "${CMAKE_CURRENT_SOURCE_DIR}/assets/maps/generated"
 )
 
