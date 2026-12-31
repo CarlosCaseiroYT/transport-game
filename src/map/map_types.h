@@ -16,8 +16,8 @@ typedef struct {
     const char *name;
     const char *iso;
 
-    unsigned int first_polygon;
-    unsigned int polygon_count;
+    unsigned int first_index;
+    unsigned int index_count;
 
     float minX, minY;
     float maxX, maxY;
