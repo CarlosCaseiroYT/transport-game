@@ -2,6 +2,13 @@
 
 #include "camera.h"
 
+void camera_update_min_zoom(Camera* camera) {
+    float zoom_x = camera->viewport_width / camera->world_width;
+    float zoom_y = camera->viewport_height / camera->world_height;
+
+    camera->min_zoom = SDL_max(zoom_x, zoom_y);
+}
+
 void camera_init(Camera* camera, SDL_Renderer* sdl_renderer, float world_width, float world_height) {
     camera->sdl_renderer = sdl_renderer;
     
@@ -9,16 +16,33 @@ void camera_init(Camera* camera, SDL_Renderer* sdl_renderer, float world_width, 
     camera->y = 0;
 
     camera->zoom = 1;
-
-    camera->viewport_width = 0;
-    camera->viewport_height = 0;
+    camera->target_zoom = 1;
 
     camera->world_width = world_width;
     camera->world_height = world_height;
+
+    camera_update_viewport(camera);
+    camera->max_zoom = 20;
+    
+    camera->zoom = SDL_clamp(camera->zoom, camera->min_zoom, camera->max_zoom);
+    camera->target_zoom = camera->zoom;
 }
 
 void camera_destroy(Camera* camera) {
     return;
+}
+
+void camera_update(Camera* camera, float delta_time) {
+    float speed = 50.0f;
+
+    float t = 1.0f - SDL_expf(-speed * delta_time);
+
+    camera->zoom += (camera->target_zoom - camera->zoom) * t;
+
+    camera->x = camera->zoom_anchor.x - (camera->zoom_anchor_screen_x - camera->viewport_width / 2.0f) / camera->zoom;
+    camera->y = camera->zoom_anchor.y - (camera->zoom_anchor_screen_y - camera->viewport_height / 2.0f) / camera->zoom;
+
+    camera_clamp(camera);
 }
 
 SDL_FPoint world_to_screen(Camera *camera, SDL_FPoint world) {
@@ -37,6 +61,10 @@ SDL_FPoint screen_to_world(Camera *camera, SDL_FPoint screen) {
 
 void camera_update_viewport(Camera* camera) {
     SDL_GetRenderOutputSize(camera->sdl_renderer, &camera->viewport_width, &camera->viewport_height);
+    camera_update_min_zoom(camera);
+    camera->zoom = SDL_clamp(camera->zoom, camera->min_zoom, camera->max_zoom);
+    camera->target_zoom = camera->zoom;
+    camera_clamp(camera);
 }
 
 void camera_clamp(Camera *camera) {
@@ -60,4 +88,14 @@ void camera_clamp(Camera *camera) {
     } else {
         camera->y = SDL_clamp(camera->y, min_y, max_y);
     }
+}
+
+
+void camera_zoom(Camera *camera, float mouse_x, float mouse_y, float amount) {
+    camera->zoom_anchor = screen_to_world(camera, (SDL_FPoint){ mouse_x, mouse_y });
+    camera->target_zoom *= amount;
+    camera->target_zoom = SDL_clamp(camera->target_zoom, camera->min_zoom, camera->max_zoom);
+
+    camera->zoom_anchor_screen_x = mouse_x;
+    camera->zoom_anchor_screen_y = mouse_y;
 }

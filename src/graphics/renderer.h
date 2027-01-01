@@ -14,7 +14,7 @@ typedef struct {
 } Renderer;
 
 int renderer_init(Renderer* renderer, SDL_Window *window);
-void renderer_draw(Renderer* renderer);
+void renderer_draw(Renderer* renderer, float delta_time);
 void renderer_destroy(Renderer* renderer);
 
 void renderer_handle_event(Renderer* renderer, SDL_Event* event);

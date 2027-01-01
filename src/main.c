@@ -29,19 +29,23 @@ int main(void)
     bool running = true;
     SDL_Event event;
 
+    Uint64 last_time = SDL_GetPerformanceCounter();
+
     while (running) {
+        Uint64 current_time = SDL_GetPerformanceCounter();
+        float delta_time = (float)(current_time - last_time) / (float)SDL_GetPerformanceFrequency();
+        last_time = current_time;
+
         while (SDL_PollEvent(&event)) {
             switch (event.type) {
                 case SDL_EVENT_QUIT:
                     running = false;
                     break;
-                case SDL_EVENT_WINDOW_RESIZED:
-                    renderer_handle_event(&renderer, &event);
-                    break;
             }
+            renderer_handle_event(&renderer, &event);
         }
 
-        renderer_draw(&renderer);
+        renderer_draw(&renderer, delta_time);
     }
 
     renderer_destroy(&renderer);

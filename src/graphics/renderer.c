@@ -14,11 +14,11 @@ int renderer_init(Renderer* renderer, SDL_Window *window) {
     return 1;
 }
 
-void renderer_draw(Renderer* renderer) {
+void renderer_draw(Renderer* renderer, float delta_time) {
     SDL_SetRenderDrawColor(renderer->sdl_renderer, 0, 0, 0, 255);
     SDL_RenderClear(renderer->sdl_renderer);
 
-    camera_clamp(&renderer->camera);
+    camera_update(&renderer->camera, delta_time);
     map_renderer_draw(&renderer->map_renderer, &renderer->camera);
 
     SDL_RenderPresent(renderer->sdl_renderer);
@@ -33,7 +33,17 @@ void renderer_destroy(Renderer* renderer) {
 }
 
 void renderer_handle_event(Renderer* renderer, SDL_Event* event) {
-    if (event->type == SDL_EVENT_WINDOW_RESIZED) {
-        camera_update_viewport(&renderer->camera);
+    float mouse_x, mouse_y;
+    SDL_GetMouseState(&mouse_x, &mouse_y);
+
+    switch (event->type) {
+        case SDL_EVENT_WINDOW_RESIZED:
+            camera_update_viewport(&renderer->camera);
+            break;
+        case SDL_EVENT_MOUSE_WHEEL:
+            float zoom_factor = SDL_powf(1.03f, event->wheel.y);
+            // float zoom_factor = event->wheel.y > 0 ? 1.02f : 0.98f;
+            camera_zoom(&renderer->camera, mouse_x, mouse_y, zoom_factor);
+            break;
     }
 }
