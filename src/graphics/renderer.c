@@ -1,14 +1,15 @@
 #include "renderer.h"
 
-int renderer_init(Renderer* renderer, SDL_Window *window) {
-    SDL_Renderer *sdl_renderer = SDL_CreateRenderer(
-        window,
-        NULL
-    );
+#define WORLD_WIDTH 1200
+#define WORLD_HEIGHT 600
 
+int renderer_init(Renderer* renderer, SDL_Window *window) {
+    SDL_Renderer *sdl_renderer = SDL_CreateRenderer(window, NULL);
     renderer->sdl_renderer = sdl_renderer;
 
-    map_renderer_init(&renderer->map_renderer, renderer->sdl_renderer);
+    camera_init(&renderer->camera, renderer->sdl_renderer, WORLD_WIDTH, WORLD_HEIGHT);
+
+    map_renderer_init(&renderer->map_renderer, renderer->sdl_renderer, WORLD_WIDTH, WORLD_HEIGHT);
 
     return 1;
 }
@@ -17,13 +18,22 @@ void renderer_draw(Renderer* renderer) {
     SDL_SetRenderDrawColor(renderer->sdl_renderer, 0, 0, 0, 255);
     SDL_RenderClear(renderer->sdl_renderer);
 
-    map_renderer_draw(&renderer->map_renderer);
+    camera_clamp(&renderer->camera);
+    map_renderer_draw(&renderer->map_renderer, &renderer->camera);
 
     SDL_RenderPresent(renderer->sdl_renderer);
 }
 
 void renderer_destroy(Renderer* renderer) {
+    camera_destroy(&renderer->camera);
+    
     map_renderer_destroy(&renderer->map_renderer);
 
     SDL_DestroyRenderer(renderer->sdl_renderer);
+}
+
+void renderer_handle_event(Renderer* renderer, SDL_Event* event) {
+    if (event->type == SDL_EVENT_WINDOW_RESIZED) {
+        camera_update_viewport(&renderer->camera);
+    }
 }

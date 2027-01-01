@@ -18,7 +18,6 @@ int main(void)
     );
 
     Renderer renderer;
-
     renderer_init(&renderer, window);
 
     if (!window) {
@@ -32,8 +31,13 @@ int main(void)
 
     while (running) {
         while (SDL_PollEvent(&event)) {
-            if (event.type == SDL_EVENT_QUIT) {
-                running = false;
+            switch (event.type) {
+                case SDL_EVENT_QUIT:
+                    running = false;
+                    break;
+                case SDL_EVENT_WINDOW_RESIZED:
+                    renderer_handle_event(&renderer, &event);
+                    break;
             }
         }
 
