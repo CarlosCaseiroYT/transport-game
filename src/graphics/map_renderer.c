@@ -39,7 +39,10 @@ int map_renderer_init(MapRenderer* map_renderer, SDL_Renderer* sdl_renderer) {
 void map_renderer_draw(MapRenderer* map_renderer) {
     if (!map_renderer->vertices)
         return;
-    
+        
+    SDL_SetRenderDrawColor(map_renderer->sdl_renderer, COLOR_BACKGROUND.r, COLOR_BACKGROUND.g, COLOR_BACKGROUND.b, 255);
+    SDL_RenderFillRect(map_renderer->sdl_renderer, &(SDL_FRect){0, 0, MAP_WIDTH, MAP_HEIGHT});
+
     for (unsigned int i = 0; i < world_country_count; i++) {
         const MapCountry *country = &world_countries[i];
 
