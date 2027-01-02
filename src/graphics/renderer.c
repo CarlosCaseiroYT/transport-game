@@ -45,5 +45,18 @@ void renderer_handle_event(Renderer* renderer, SDL_Event* event) {
             // float zoom_factor = event->wheel.y > 0 ? 1.02f : 0.98f;
             camera_zoom(&renderer->camera, mouse_x, mouse_y, zoom_factor);
             break;
+        case SDL_EVENT_MOUSE_BUTTON_DOWN:
+            if (event->button.button == SDL_BUTTON_LEFT) {
+                camera_start_drag(&renderer->camera, event->button.x, event->button.y);
+            }
+            break;
+        case SDL_EVENT_MOUSE_BUTTON_UP:
+            if (event->button.button == SDL_BUTTON_LEFT) {
+                camera_end_drag(&renderer->camera);
+            }
+            break;
+        case SDL_EVENT_MOUSE_MOTION:
+            camera_drag(&renderer->camera, event->motion.x, event->motion.y);
+            break;
     }
 }

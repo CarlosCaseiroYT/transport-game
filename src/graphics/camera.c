@@ -33,14 +33,21 @@ void camera_destroy(Camera* camera) {
 }
 
 void camera_update(Camera* camera, float delta_time) {
-    float speed = 50.0f;
+    float zoom_speed = 50.0f;
 
-    float t = 1.0f - SDL_expf(-speed * delta_time);
+    float t = 1.0f - SDL_expf(-zoom_speed * delta_time);
 
+    float previous_zoom = camera->zoom;
     camera->zoom += (camera->target_zoom - camera->zoom) * t;
 
-    camera->x = camera->zoom_anchor.x - (camera->zoom_anchor_screen_x - camera->viewport_width / 2.0f) / camera->zoom;
-    camera->y = camera->zoom_anchor.y - (camera->zoom_anchor_screen_y - camera->viewport_height / 2.0f) / camera->zoom;
+    if (SDL_fabsf(camera->target_zoom - camera->zoom) < 0.0001f) {
+        camera->zoom = camera->target_zoom;
+    }
+
+    if (camera->zoom != previous_zoom) {
+        camera->x = camera->zoom_anchor.x - (camera->zoom_anchor_screen_x - camera->viewport_width / 2.0f) / camera->zoom;
+        camera->y = camera->zoom_anchor.y - (camera->zoom_anchor_screen_y - camera->viewport_height / 2.0f) / camera->zoom;
+    }
 
     camera_clamp(camera);
 }
@@ -90,7 +97,6 @@ void camera_clamp(Camera *camera) {
     }
 }
 
-
 void camera_zoom(Camera *camera, float mouse_x, float mouse_y, float amount) {
     camera->zoom_anchor = screen_to_world(camera, (SDL_FPoint){ mouse_x, mouse_y });
     camera->target_zoom *= amount;
@@ -98,4 +104,31 @@ void camera_zoom(Camera *camera, float mouse_x, float mouse_y, float amount) {
 
     camera->zoom_anchor_screen_x = mouse_x;
     camera->zoom_anchor_screen_y = mouse_y;
+}
+
+void camera_start_drag(Camera* camera, float mouse_x, float mouse_y) {
+    camera->dragging = true;
+
+    camera->drag_start_x = mouse_x;
+    camera->drag_start_y = mouse_y;
+}
+
+void camera_drag(Camera* camera, float mouse_x, float mouse_y) {
+    if (!camera->dragging)
+        return;
+
+    float dx = mouse_x - camera->drag_start_x;
+    float dy = mouse_y - camera->drag_start_y;
+
+    camera->x -= dx / camera->zoom;
+    camera->y -= dy / camera->zoom;
+
+    camera->drag_start_x = mouse_x;
+    camera->drag_start_y = mouse_y;
+
+    camera_clamp(camera);
+}
+
+void camera_end_drag(Camera* camera) {
+    camera->dragging = false;
 }
