@@ -55,7 +55,10 @@ void map_renderer_draw(MapRenderer* map_renderer, Camera* camera) {
 
     for (unsigned int i = 0; i < world_country_count; i++) {
         const MapCountry *country = &world_countries[i];
-        
+
+        if (SDL_strcmp(country->iso, "ATA") == 0)
+            continue;
+
         SDL_RenderGeometry(
             map_renderer->sdl_renderer,
             NULL,
